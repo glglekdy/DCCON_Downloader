@@ -6,20 +6,30 @@
     title: string
     subtitle?: string
     selected: boolean
+    favorited?: boolean
+    copied?: boolean
     tooltip?: string
     checkTooltip?: string
+    favTooltip?: string
     onToggle?: () => void
     onOpen?: () => void
+    onFavorite?: () => void
+    onContextMenu?: (e: MouseEvent) => void
     children: Snippet
   }
   let {
     title,
     subtitle = '',
     selected,
+    favorited = false,
+    copied = false,
     tooltip,
     checkTooltip,
+    favTooltip,
     onToggle = () => {},
     onOpen,
+    onFavorite,
+    onContextMenu,
     children,
   }: Props = $props()
 
@@ -45,11 +55,15 @@
   title={tooltip ?? title}
   onclick={() => onToggle()}
   ondblclick={() => onOpen?.()}
+  oncontextmenu={(e) => onContextMenu?.(e)}
   onkeydown={keydown}
 >
   <div class="preview">
     {@render children()}
     <span class="ring"></span>
+    {#if copied}
+      <span class="copied-badge" role="status">복사됨</span>
+    {/if}
   </div>
   <span
     class="check"
@@ -57,6 +71,33 @@
     title={checkTooltip}
     style:--check-icon={`url("${check}")`}
   ></span>
+  {#if onFavorite}
+    <button
+      type="button"
+      class="fav"
+      class:on={favorited}
+      aria-pressed={favorited}
+      aria-label={favorited ? `${title} 즐겨찾기 해제` : `${title} 즐겨찾기 추가`}
+      title={favTooltip ?? (favorited ? '즐겨찾기 해제' : '즐겨찾기 추가')}
+      onclick={(e) => {
+        e.stopPropagation()
+        onFavorite()
+      }}
+      ondblclick={(e) => e.stopPropagation()}
+      oncontextmenu={(e) => e.stopPropagation()}
+      onkeydown={(e) => e.stopPropagation()}
+    >
+      <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d="M8 1.4l2.06 4.17 4.6.67-3.33 3.25.79 4.58L8 11.9l-4.12 2.17.79-4.58L1.34 6.24l4.6-.67L8 1.4z"
+          fill={favorited ? 'currentColor' : 'none'}
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  {/if}
   <div class="label">{title}</div>
   <div class="sub">{subtitle}</div>
 </div>
@@ -121,6 +162,53 @@
   .check.on {
     background: var(--accent) var(--check-icon) center / 16px 16px no-repeat;
     border-color: var(--accent);
+  }
+  .fav {
+    position: absolute;
+    right: 11px;
+    top: 17px;
+    width: 22px;
+    height: 22px;
+    min-height: 0;
+    padding: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--check-bg);
+    border: 1px solid var(--check-border);
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 120ms, border-color 120ms, color 120ms;
+  }
+  .card:hover .fav,
+  .card:focus-within .fav,
+  .fav.on {
+    opacity: 1;
+  }
+  .fav:hover {
+    background: var(--check-bg);
+    border-color: var(--focus);
+    color: #f59e0b;
+  }
+  .fav.on {
+    color: #f59e0b;
+    border-color: color-mix(in srgb, #f59e0b 55%, var(--check-border));
+  }
+  .copied-badge {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tooltip-bg) 90%, transparent);
+    color: var(--tooltip-fg);
+    font-size: 11px;
+    font-weight: 600;
+    pointer-events: none;
+    white-space: nowrap;
   }
   .label,
   .sub {

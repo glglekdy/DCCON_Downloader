@@ -1,5 +1,6 @@
 import { writable, type Readable } from 'svelte/store'
-import type { Brief, Job, Package } from '../api'
+import type { Brief, FavoriteItem, Job, Package } from '../api'
+import { favItemKey } from './favorites'
 
 export interface QueueJob {
   title: string
@@ -131,12 +132,25 @@ export function rowText(j: QueueJob): string {
 
 /** 지금 화면과 고른 키로 enqueue 에 넘길 작업을 만든다. 패키지 안이면 한 건, 목록이면 패키지마다. */
 export function jobsFor(
-  view: { pkg: Package | null; rows: Brief[] },
+  view: { pkg: Package | null; rows: Brief[]; favItems?: FavoriteItem[] },
   selected: ReadonlySet<number>,
 ): Job[] {
   if (view.pkg) {
     const sorts = view.pkg.items.filter((i) => selected.has(i.sort)).map((i) => i.sort)
     return sorts.length ? [{ id: view.pkg.idx, title: view.pkg.title, sorts }] : []
+  }
+  if (view.favItems?.length) {
+    const grouped = new Map<number, { title: string; sorts: number[] }>()
+    for (const item of view.favItems) {
+      if (!selected.has(favItemKey(item))) continue
+      let entry = grouped.get(item.package_idx)
+      if (!entry) {
+        entry = { title: item.package_title || `#${item.package_idx}`, sorts: [] }
+        grouped.set(item.package_idx, entry)
+      }
+      if (!entry.sorts.includes(item.sort)) entry.sorts.push(item.sort)
+    }
+    return [...grouped.entries()].map(([id, g]) => ({ id, title: g.title, sorts: g.sorts }))
   }
   return view.rows
     .filter((b) => selected.has(b.idx))

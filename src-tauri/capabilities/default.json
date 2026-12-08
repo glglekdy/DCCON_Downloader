@@ -35,6 +35,10 @@
     "allow-arca-login",
     "allow-arca-login-cancel",
     "allow-arca-logout",
-    "allow-arca-forget-session"
+    "allow-arca-forget-session",
+    "allow-copy-item",
+    "allow-get-favorites",
+    "allow-toggle-favorite-package",
+    "allow-toggle-favorite-item"
   ]
 }

@@ -3,9 +3,12 @@
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+use dccon_core::clipboard;
 use dccon_core::config::Settings;
 use dccon_core::dccon::{self, Query, TopKind};
+use dccon_core::favorites::{FavoriteItem, FavoritePackage, Favorites};
 use dccon_core::models::{Package, Site};
+use dccon_core::naming;
 use dccon_core::updater::{self, LATEST_URL, RELEASES_PAGE};
 use dccon_core::{arca, Error};
 use serde_json::json;
@@ -13,7 +16,10 @@ use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_opener::OpenerExt;
 use tokio_util::sync::CancellationToken;
 
-use crate::dto::{CacheStats, CmdError, Job, ListPage, ReleaseInfo};
+use crate::dto::{
+    CacheStats, CmdError, CopyResult, FavoriteToggleResult, Job, ListPage, ReleaseInfo,
+};
+use crate::imgproto;
 use crate::login;
 use crate::state::AppState;
 
@@ -171,7 +177,72 @@ pub fn cache_stats(state: St<'_>) -> Result<CacheStats, CmdError> {
 #[tauri::command(async)]
 pub fn clear_cache(state: St<'_>) -> Result<(), CmdError> {
     state.images.clear(&state.paths.cache_meta);
+    let _ = std::fs::remove_dir_all(&state.paths.cache_clipboard);
     Ok(())
+}
+
+// ---------------------------------------------------------------- 클립보드 · 즐겨찾기
+#[tauri::command]
+pub async fn copy_item(
+    state: St<'_>,
+    site: Site,
+    url: String,
+    ext: String,
+    title: String,
+) -> Result<CopyResult, CmdError> {
+    if !imgproto::url_allowed(&url) {
+        return Err(CmdError::new("invalid", "허용되지 않은 이미지 주소입니다."));
+    }
+    let ext = naming::safe_ext(&ext, "png");
+    let data = state
+        .images
+        .get(state.client(site), &url, &ext, &CancellationToken::new())
+        .await?;
+    let clipboard_dir = state.paths.cache_clipboard.clone();
+    let kind = tokio::task::spawn_blocking(move || {
+        clipboard::copy_media(&data, &ext, &title, &clipboard_dir)
+    })
+    .await
+    .map_err(|e| CmdError::new("clipboard", format!("클립보드 복사 작업이 중단되었습니다: {e}")))?
+    .map_err(|e| CmdError::new("clipboard", format!("클립보드에 복사하지 못했습니다.\n{}", e.user_message())))?;
+    Ok(CopyResult { kind })
+}
+
+#[tauri::command(async)]
+pub fn get_favorites(state: St<'_>) -> Result<Favorites, CmdError> {
+    Ok(state.favorites.read().unwrap().clone())
+}
+
+#[tauri::command(async)]
+pub fn toggle_favorite_package(
+    state: St<'_>,
+    pkg: FavoritePackage,
+) -> Result<FavoriteToggleResult, CmdError> {
+    let mut favs = state.favorites.write().unwrap();
+    let mut next = favs.clone();
+    let favorited = next.toggle_package(pkg);
+    next.save(&state.paths.favorites).map_err(Error::Io)?;
+    *favs = next.clone();
+    Ok(FavoriteToggleResult {
+        favorited,
+        favorites: next,
+    })
+}
+
+#[tauri::command(async)]
+pub fn toggle_favorite_item(
+    state: St<'_>,
+    item: FavoriteItem,
+) -> Result<FavoriteToggleResult, CmdError> {
+    let mut favs = state.favorites.write().unwrap();
+    let mut next = favs.clone();
+    let favorited = next.toggle_item(item);
+    next.save(&state.paths.favorites).map_err(Error::Io)?;
+    *favs = next.clone();
+    Ok(FavoriteToggleResult {
+        favorited,
+        favorites: next,
+    })
 }
 
 // ---------------------------------------------------------------- 아카콘 로그인

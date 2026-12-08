@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
 use dccon_core::cache::{ImageCache, MetaCache};
 use dccon_core::config::{Paths, Settings};
+use dccon_core::favorites::Favorites;
 use dccon_core::http::{Client, Throttle};
 use dccon_core::models::{Package, Site};
 use dccon_core::updater::Release;
@@ -29,6 +30,7 @@ pub struct UpdateSlot {
 pub struct AppState {
     pub paths: Paths,
     pub settings: RwLock<Settings>,
+    pub favorites: RwLock<Favorites>,
     pub dccon: Client,
     pub arca: Client,
     pub images: ImageCache,
@@ -54,9 +56,11 @@ fn thumb_permits(n: u32) -> usize {
 impl AppState {
     pub fn new(paths: Paths) -> AppState {
         let settings = Settings::load(&paths.settings);
+        let favorites = Favorites::load(&paths.favorites);
         let thumb = Arc::new(Semaphore::new(thumb_permits(settings.concurrency)));
         AppState {
             settings: RwLock::new(settings),
+            favorites: RwLock::new(favorites),
             dccon: Client::new("https://dccon.dcinside.com/", Throttle::default_site()),
             arca: Client::new("https://arca.live/e/", Throttle::default_site()),
             images: ImageCache::new(paths.cache_img.clone()),
@@ -139,7 +143,7 @@ mod tests {
 
     #[test]
     fn exe_path_prefers_renamed_path() {
-        let renamed = PathBuf::from(r"C:\apps\디시콘 다운로더.exe");
+        let renamed = PathBuf::from(r"C:\apps\디아티콘.exe");
         let got = exe_path_or(Some(&renamed), || panic!("current_exe 를 부르면 안 된다"));
         assert_eq!(got.unwrap(), renamed);
         let stale = PathBuf::from(r"C:\apps\dccon-downloader-2.0.0.exe");
@@ -154,7 +158,7 @@ mod tests {
             state.running_exe().unwrap(),
             std::env::current_exe().unwrap()
         );
-        let renamed = dir.path().join("디시콘 다운로더.exe");
+        let renamed = dir.path().join("디아티콘.exe");
         state.exe_path.set(renamed.clone()).unwrap();
         assert_eq!(state.running_exe().unwrap(), renamed);
     }

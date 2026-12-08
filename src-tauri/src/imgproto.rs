@@ -20,7 +20,7 @@ type Headers = Vec<(String, String)>;
 /// 사이트 클라이언트가 Referer·쿠키를 붙이므로, 목록 밖 주소로는 요청을 보내지 않는다.
 const ALLOWED_HOSTS: &[&str] = &["dcinside.com", "dcinside.co.kr", "arca.live", "namu.la"];
 
-fn url_allowed(raw: &str) -> bool {
+pub(crate) fn url_allowed(raw: &str) -> bool {
     let Ok(u) = url::Url::parse(raw) else {
         return false;
     };

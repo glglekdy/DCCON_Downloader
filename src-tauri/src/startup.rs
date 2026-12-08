@@ -105,7 +105,7 @@ pub fn ensure_webview2() -> bool {
     let text = wide(
         "WebView2 런타임이 필요합니다.\nhttps://developer.microsoft.com/microsoft-edge/webview2/ 에서 설치한 뒤 다시 실행해 주세요.",
     );
-    let title = wide("디시콘 다운로더");
+    let title = wide("디아티콘");
     unsafe {
         MessageBoxW(
             std::ptr::null_mut(),

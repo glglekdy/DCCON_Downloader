@@ -417,6 +417,12 @@
           "markdownDescription": "Enables the clear_cache command without any pre-configured scope."
         },
         {
+          "description": "Enables the copy_item command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-copy-item",
+          "markdownDescription": "Enables the copy_item command without any pre-configured scope."
+        },
+        {
           "description": "Enables the download_update command without any pre-configured scope.",
           "type": "string",
           "const": "allow-download-update",
@@ -427,6 +433,12 @@
           "type": "string",
           "const": "allow-enqueue",
           "markdownDescription": "Enables the enqueue command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_favorites command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-favorites",
+          "markdownDescription": "Enables the get_favorites command without any pre-configured scope."
         },
         {
           "description": "Enables the get_settings command without any pre-configured scope.",
@@ -507,6 +519,18 @@
           "markdownDescription": "Enables the take_last_error command without any pre-configured scope."
         },
         {
+          "description": "Enables the toggle_favorite_item command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-toggle-favorite-item",
+          "markdownDescription": "Enables the toggle_favorite_item command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the toggle_favorite_package command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-toggle-favorite-package",
+          "markdownDescription": "Enables the toggle_favorite_package command without any pre-configured scope."
+        },
+        {
           "description": "Denies the apply_update command without any pre-configured scope.",
           "type": "string",
           "const": "deny-apply-update",
@@ -579,6 +603,12 @@
           "markdownDescription": "Denies the clear_cache command without any pre-configured scope."
         },
         {
+          "description": "Denies the copy_item command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-copy-item",
+          "markdownDescription": "Denies the copy_item command without any pre-configured scope."
+        },
+        {
           "description": "Denies the download_update command without any pre-configured scope.",
           "type": "string",
           "const": "deny-download-update",
@@ -589,6 +619,12 @@
           "type": "string",
           "const": "deny-enqueue",
           "markdownDescription": "Denies the enqueue command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_favorites command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-favorites",
+          "markdownDescription": "Denies the get_favorites command without any pre-configured scope."
         },
         {
           "description": "Denies the get_settings command without any pre-configured scope.",
@@ -667,6 +703,18 @@
           "type": "string",
           "const": "deny-take-last-error",
           "markdownDescription": "Denies the take_last_error command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the toggle_favorite_item command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-toggle-favorite-item",
+          "markdownDescription": "Denies the toggle_favorite_item command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the toggle_favorite_package command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-toggle-favorite-package",
+          "markdownDescription": "Denies the toggle_favorite_package command without any pre-configured scope."
         },
         {
           "description": "Default core plugins set.\n#### This default permission set includes:\n\n- `core:path:default`\n- `core:event:default`\n- `core:window:default`\n- `core:webview:default`\n- `core:app:default`\n- `core:image:default`\n- `core:resources:default`\n- `core:menu:default`\n- `core:tray:default`",

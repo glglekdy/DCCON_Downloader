@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Site } from '../api'
+  import { favoriteItemsFor, favoritePackagesFor, favorites } from '../stores/favorites'
   import icon from '../../assets/icon.png'
 
   interface Props {
@@ -42,6 +43,10 @@
           ['all', '전체 목록'],
         ],
       },
+      {
+        title: '보관함',
+        tabs: [['favorites', '즐겨찾기']],
+      },
     ],
     arca: [
       {
@@ -52,14 +57,22 @@
           ['monthly', '월간 인기'],
         ],
       },
+      {
+        title: '보관함',
+        tabs: [['favorites', '즐겨찾기']],
+      },
     ],
   }
+
+  const favCount = $derived(
+    favoritePackagesFor($favorites, site).length + favoriteItemsFor($favorites, site).length,
+  )
 </script>
 
 <aside class="sidebar">
   <button type="button" class="brand-row" title="홈으로" aria-label="홈으로" onclick={onHome}>
     <img src={icon} alt="" width="28" height="28" />
-    <span class="brand">dccon</span>
+    <span class="brand">Diaticon</span>
   </button>
 
   <div class="segment">
@@ -83,8 +96,13 @@
           class="nav-item"
           class:checked={tab === key}
           aria-current={tab === key ? 'page' : undefined}
-          onclick={() => onNavigate(site, key)}>{label}</button
+          onclick={() => onNavigate(site, key)}
         >
+          <span>{label}</span>
+          {#if key === 'favorites' && favCount > 0}
+            <span class="badge">{favCount}</span>
+          {/if}
+        </button>
       {/each}
     {/each}
   </nav>
@@ -163,6 +181,9 @@
     padding: 10px 8px 4px;
   }
   .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     background: transparent;
     color: var(--muted);
     text-align: left;
@@ -172,6 +193,13 @@
     border-radius: 6px;
     padding: 8px 10px;
     min-height: 16px;
+  }
+  .badge {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--input-bg);
   }
   .nav-item:hover {
     background: var(--tab-hover);

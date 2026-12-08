@@ -83,6 +83,10 @@ fn main() {
             commands::arca_login_cancel,
             commands::arca_logout,
             commands::arca_forget_session,
+            commands::copy_item,
+            commands::get_favorites,
+            commands::toggle_favorite_package,
+            commands::toggle_favorite_item,
         ])
         .run(tauri::generate_context!())
         .expect("Tauri 실행 중 오류");

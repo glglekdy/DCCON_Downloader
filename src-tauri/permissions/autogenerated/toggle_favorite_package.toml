@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-toggle-favorite-package"
+description = "Enables the toggle_favorite_package command without any pre-configured scope."
+commands.allow = ["toggle_favorite_package"]
+
+[[permission]]
+identifier = "deny-toggle-favorite-package"
+description = "Denies the toggle_favorite_package command without any pre-configured scope."
+commands.deny = ["toggle_favorite_package"]

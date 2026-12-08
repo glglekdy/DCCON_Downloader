@@ -32,4 +32,8 @@ pub const APP_COMMANDS: &[&str] = &[
     "arca_login_cancel",
     "arca_logout",
     "arca_forget_session",
+    "copy_item",
+    "get_favorites",
+    "toggle_favorite_package",
+    "toggle_favorite_item",
 ];

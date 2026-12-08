@@ -1,4 +1,4 @@
-# 디시콘 다운로더
+# 디아티콘 (Diaticon)
 
 디시콘을 검색해서 미리 보고, 원하는 것만 골라 받는 데스크톱 앱. Windows 와 macOS 에서 돈다.
 
@@ -177,7 +177,7 @@ Windows 11 / AMD Ryzen 9 7900 / 램 31 GB 에서 실측한 값:
 ### macOS
 
 ```bash
-./build.sh --clean    # -> dist/디시콘 다운로더.app
+./build.sh --clean    # -> dist/디아티콘.app
 ```
 
 Apple Silicon 과 Intel 맥에서 모두 뜨도록 유니버설 앱(`--target universal-apple-darwin`)으로 만든다.
@@ -188,11 +188,11 @@ Apple Silicon 과 Intel 맥에서 모두 뜨도록 유니버설 앱(`--target un
 맥 빌드는 GitHub Actions(`.github/workflows/macos.yml`)에서도 돌릴 수 있다.
 
 ```bash
-ditto -c -k --keepParent "dist/디시콘 다운로더.app" dist/dccon-downloader-X.Y.Z-macos.zip
+ditto -c -k --keepParent "dist/디아티콘.app" dist/dccon-downloader-X.Y.Z-macos.zip
 ```
 
 코드 서명을 하지 않았으므로 처음 열 때 Gatekeeper 가 막는다. Finder 에서 앱을 **우클릭 → 열기** 하거나
-`xattr -dr com.apple.quarantine "/Applications/디시콘 다운로더.app"` 로 격리 속성을 지운다.
+`xattr -dr com.apple.quarantine "/Applications/디아티콘.app"` 로 격리 속성을 지운다.
 
 ## 릴리즈와 자동 업데이트
 
@@ -226,8 +226,8 @@ Rust 앱은 처음 뜰 때 `MIGRATED.txt` 하나만 든 `_internal` 과 옛 `cod
 `cargo tauri dev` 로 실행 중이면 자동 교체 대신 릴리즈 페이지를 연다.
 
 윈도우에서 릴리즈 페이지로 받은 `dccon-downloader-X.Y.Z(-win64).exe` 를 실행하면, 처음 뜰 때 자기 이름을
-`디시콘 다운로더.exe` 로 바꾸고 같은 폴더의 더 낮은 버전 exe(`dccon-downloader-*.exe`, 낡은
-`디시콘 다운로더.exe`)를 휴지통으로 보낸다. 그래서 받은 파일이 폴더에서 사라진 것처럼 보일 수 있다.
+`디아티콘.exe` 로 바꾸고 같은 폴더의 더 낮은 버전 exe(`dccon-downloader-*.exe`, 낡은
+`디아티콘.exe`·`디시콘 다운로더.exe`)를 휴지통으로 보낸다. 그래서 받은 파일이 폴더에서 사라진 것처럼 보일 수 있다.
 
 ### 데이터
 

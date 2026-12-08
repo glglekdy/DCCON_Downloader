@@ -9,16 +9,19 @@ import {
   openPackage,
   search,
   type Brief,
+  type FavoriteItem,
+  type Favorites,
   type Package,
   type Site,
 } from '../api'
+import { favoriteItemsFor, favoritePackagesFor, favorites, favItemKey } from './favorites'
 import { createHistory } from './history'
 import { activeTab, currentSite, loading } from './nav'
 import { createSelection } from './selection'
 import { uniqueBy } from './unique'
 import type { View } from './view-types'
 
-export type { ArcaTab, HomeTab, View } from './view-types'
+export type { ArcaTab, FavoritesTab, HomeTab, View } from './view-types'
 
 export interface ViewState {
   view: View | null
@@ -29,6 +32,7 @@ export interface ViewState {
   hint: string
   resultText: string
   rows: Brief[]
+  favItems: FavoriteItem[]
   pkg: Package | null
   page: number
   pages: number
@@ -46,6 +50,7 @@ const EMPTY: ViewState = {
   hint: '',
   resultText: '',
   rows: [],
+  favItems: [],
   pkg: null,
   page: 1,
   pages: 1,
@@ -61,7 +66,9 @@ export const selection = createSelection()
 
 const HOME_LABEL = { day: '일간 인기', week: '주간 인기', month: '월간 인기', official: '공식' }
 const ARCA_LABEL = { new: '최신', weekly: '주간 인기', monthly: '월간 인기' }
-export const PACKAGE_HINT = '저장할 디시콘을 선택한 뒤 다운로드하세요.'
+export const PACKAGE_HINT = '클릭으로 선택, 우클릭으로 클립보드에 복사하세요.'
+const FAV_PKG_HINT = '더블클릭으로 패키지를 열거나 선택해서 다운로드하세요.'
+const FAV_ITEM_HINT = '우클릭: 클립보드에 복사 · 더블클릭: 패키지로 이동'
 
 const hist = createHistory()
 let seq = 0
@@ -99,7 +106,7 @@ function syncNav() {
 
 function viewSite(v: View): Site {
   if (v.kind === 'arca') return 'arca'
-  if (v.kind === 'search' || v.kind === 'package') return v.site
+  if (v.kind === 'search' || v.kind === 'package' || v.kind === 'favorites') return v.site
   return 'dccon'
 }
 
@@ -111,6 +118,8 @@ function crumbOf(v: View): string {
       return '전체 디시콘'
     case 'arca':
       return `${ARCA_LABEL[v.tab]} 아카콘`
+    case 'favorites':
+      return v.site === 'arca' ? '즐겨찾기 아카콘' : '즐겨찾기 디시콘'
     case 'search':
       return `“${v.word}” 검색 결과`
     case 'package':
@@ -122,6 +131,7 @@ function tabOf(v: View): string | null {
   if (v.kind === 'top') return v.tab
   if (v.kind === 'all') return 'all'
   if (v.kind === 'arca') return v.tab
+  if (v.kind === 'favorites') return 'favorites'
   return null
 }
 
@@ -133,12 +143,54 @@ function emptyMessage(v: View): string {
       return '이 페이지에는 디시콘이 없습니다.'
     case 'arca':
       return '이 페이지에는 아카콘이 없습니다.'
+    case 'favorites':
+      return v.sub === 'items'
+        ? '즐겨찾기한 개별 콘이 없습니다.\n패키지 안에서 콘 우측 상단의 ★ 버튼을 눌러 추가해 보세요.'
+        : '즐겨찾기한 패키지가 없습니다.\n패키지 카드나 패키지 화면의 ★ 버튼을 눌러 추가해 보세요.'
     case 'search':
       return `“${v.word}” 검색 결과가 없습니다.`
     case 'package':
       return '이 패키지에는 디시콘이 없습니다.'
   }
 }
+
+function buildFavoritesPatch(v: Extract<View, { kind: 'favorites' }>, favs: Favorites) {
+  if (v.sub === 'items') {
+    const favItems = favoriteItemsFor(favs, v.site)
+    return {
+      rows: [] as Brief[],
+      favItems,
+      resultText: favItems.length ? `${favItems.length}개 콘` : '',
+      hint: favItems.length ? FAV_ITEM_HINT : '',
+      notice: favItems.length ? null : emptyMessage(v),
+    }
+  }
+  const rows: Brief[] = favoritePackagesFor(favs, v.site).map((p) => ({
+    idx: p.idx,
+    title: p.title,
+    seller: p.seller,
+    thumb_url: p.thumb_url,
+  }))
+  return {
+    rows,
+    favItems: [] as FavoriteItem[],
+    resultText: rows.length ? `${rows.length}개 패키지` : '',
+    hint: rows.length ? FAV_PKG_HINT : '',
+    notice: rows.length ? null : emptyMessage(v),
+  }
+}
+
+// 즐겨찾기 화면을 보는 중에 항목을 추가/해제하면 목록과 선택을 즉시 동기화한다.
+favorites.subscribe((favs) => {
+  if (!current || current.kind !== 'favorites') return
+  const patch = buildFavoritesPatch(current, favs)
+  const valid = new Set(
+    current.sub === 'items' ? patch.favItems.map(favItemKey) : patch.rows.map((r) => r.idx),
+  )
+  const stale = [...get(selection)].filter((k) => !valid.has(k))
+  if (stale.length) selection.setAll(stale, false)
+  viewState.update((s) => (s.view?.kind === 'favorites' ? { ...s, ...patch } : s))
+})
 
 export async function showView(
   v: View,
@@ -196,8 +248,16 @@ export async function showView(
         gen,
         pkg,
         crumb: pkg.title,
-        hint: `${sub} · 저장할 디시콘을 선택하세요.`,
+        hint: `${sub} · 클릭: 선택 · 우클릭: 클립보드 복사`,
         notice: pkg.items.length ? null : emptyMessage(v),
+      }))
+    } else if (v.kind === 'favorites') {
+      const patch = buildFavoritesPatch(v, get(favorites))
+      viewState.update((s) => ({
+        ...s,
+        gen,
+        paged: false,
+        ...patch,
       }))
     } else {
       const res =

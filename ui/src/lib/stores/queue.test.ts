@@ -106,6 +106,49 @@ describe('jobsFor', () => {
   it('고른 게 없으면 빈 배열', () => {
     expect(jobsFor({ pkg, rows: [] }, new Set())).toEqual([])
   })
+  it('즐겨찾기 개별 콘: 패키지별로 sorts 를 묶는다', () => {
+    const favItems = [
+      {
+        site: 'dccon' as const,
+        package_idx: 10,
+        package_title: 'A팩',
+        sort: 2,
+        title: '콘1',
+        ext: 'png',
+        path: 'p1',
+        thumb: '',
+      },
+      {
+        site: 'dccon' as const,
+        package_idx: 20,
+        package_title: 'B팩',
+        sort: 1,
+        title: '콘2',
+        ext: 'gif',
+        path: 'p2',
+        thumb: '',
+      },
+      {
+        site: 'dccon' as const,
+        package_idx: 10,
+        package_title: 'A팩',
+        sort: 5,
+        title: '콘3',
+        ext: 'png',
+        path: 'p3',
+        thumb: '',
+      },
+    ]
+    expect(
+      jobsFor(
+        { pkg: null, rows: [], favItems },
+        new Set([10 * 100000 + 2, 10 * 100000 + 5, 20 * 100000 + 1]),
+      ),
+    ).toEqual([
+      { id: 10, title: 'A팩', sorts: [2, 5] },
+      { id: 20, title: 'B팩', sorts: [1] },
+    ])
+  })
 })
 
 describe('clearCancelling', () => {

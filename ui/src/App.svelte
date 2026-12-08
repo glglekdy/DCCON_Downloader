@@ -27,7 +27,14 @@
   import SettingsDialog from './lib/components/SettingsDialog.svelte'
   import Sidebar from './lib/components/Sidebar.svelte'
   import UpdateDialog from './lib/components/UpdateDialog.svelte'
+  import { get } from 'svelte/store'
   import { isFocusSearch } from './lib/shortcuts'
+  import {
+    favoriteItemsFor,
+    favoritePackagesFor,
+    favorites,
+    loadFavorites,
+  } from './lib/stores/favorites'
   import { modalStack } from './lib/stores/modal'
   import { activeTab, currentSite, loading } from './lib/stores/nav'
   import { dismissNotice, notice, showNotice } from './lib/stores/notice'
@@ -111,12 +118,15 @@
         if (content) content.scrollTop = y
       },
     )
-    // 설정(GIF 움직임 등)을 먼저 읽고 첫 화면을 연다. 못 읽으면 기본값으로 진행한다.
+    // 설정(GIF 움직임 등)과 즐겨찾기를 먼저 읽고 첫 화면을 연다. 못 읽으면 기본값으로 진행한다.
     void (async () => {
       try {
-        await loadSettings()
-      } catch (e) {
-        console.error('설정을 읽지 못했습니다', e)
+        await Promise.all([
+          loadSettings().catch((e) => console.error('설정을 읽지 못했습니다', e)),
+          loadFavorites().catch((e) => console.error('즐겨찾기를 읽지 못했습니다', e)),
+        ])
+      } catch {
+        // 위에서 개별 처리
       }
       await navigate('dccon', 'day')
       setTimeout(() => void startupCheck(), 1500)
@@ -147,6 +157,14 @@
   })
 
   function navigate(site: Site, tab: string) {
+    if (tab === 'favorites') {
+      const favs = get(favorites)
+      const sub =
+        favoritePackagesFor(favs, site).length === 0 && favoriteItemsFor(favs, site).length > 0
+          ? 'items'
+          : 'packages'
+      return showView({ kind: 'favorites', site, sub })
+    }
     if (site === 'arca') return showView({ kind: 'arca', tab: tab as ArcaTab, page: 1 })
     if (tab === 'all') return showView({ kind: 'all', page: 1 })
     return showView({ kind: 'top', tab: tab as HomeTab })
@@ -343,6 +361,7 @@
   }
   .stage {
     position: relative;
+    isolation: isolate;
     flex: 1;
     min-height: 0;
     /* 숨긴 독과 그 밑의 빛이 창 아래로 삐져나오지 않게 자른다. */

@@ -1,5 +1,7 @@
 //! 프런트와 주고받는 자료형.
 
+use dccon_core::clipboard::CopyKind;
+use dccon_core::favorites::Favorites;
 use dccon_core::models::Brief;
 use dccon_core::Error;
 use serde::{Deserialize, Serialize};
@@ -57,4 +59,15 @@ pub struct ReleaseInfo {
 pub struct CacheStats {
     pub files: u64,
     pub bytes: u64,
+}
+
+#[derive(Serialize, Debug)]
+pub struct CopyResult {
+    pub kind: CopyKind,
+}
+
+#[derive(Serialize, Debug)]
+pub struct FavoriteToggleResult {
+    pub favorited: bool,
+    pub favorites: Favorites,
 }

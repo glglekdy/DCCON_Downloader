@@ -67,6 +67,7 @@
     left: 0;
     right: 0;
     bottom: 0;
+    z-index: 2;
     padding: 8px 28px 16px;
     pointer-events: none;
     transition: transform 260ms cubic-bezier(0.215, 0.61, 0.355, 1);

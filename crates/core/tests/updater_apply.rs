@@ -14,13 +14,13 @@ fn write(p: &Path, c: &[u8]) {
 #[test]
 fn apply_replaces_and_keeps_old() {
     let d = tempfile::tempdir().unwrap();
-    let cur = d.path().join("디시콘 다운로더.exe");
+    let cur = d.path().join("디아티콘.exe");
     let new = d.path().join("staging").join("new.exe");
     write(&cur, b"old");
     write(&new, b"new");
     apply(&new, &cur).unwrap();
     assert_eq!(fs::read(&cur).unwrap(), b"new");
-    assert_eq!(fs::read(d.path().join("디시콘 다운로더.exe.old")).unwrap(), b"old");
+    assert_eq!(fs::read(d.path().join("디아티콘.exe.old")).unwrap(), b"old");
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn tidy_renames_release_named_exe() {
     write(&d.path().join("dccon-downloader-2.0.0.exe"), b"o");
     write(&d.path().join("my.exe"), b"m");
     let (cur, removed) = tidy_sibling_builds(&exe, "2.0.1", &|_| None, &|p| fs::remove_file(p).is_ok());
-    assert_eq!(cur, d.path().join("디시콘 다운로더.exe"));
+    assert_eq!(cur, d.path().join("디아티콘.exe"));
     assert_eq!(removed, vec!["dccon-downloader-2.0.0.exe".to_string()]);
     assert!(cur.exists());
     assert!(!exe.exists());
@@ -110,12 +110,12 @@ fn tidy_keeps_newer_local_name() {
     let d = tempfile::tempdir().unwrap();
     let exe = d.path().join("dccon-downloader-2.0.1.exe");
     write(&exe, b"n");
-    write(&d.path().join("디시콘 다운로더.exe"), b"l");
+    write(&d.path().join("디아티콘.exe"), b"l");
     let (cur, removed) = tidy_sibling_builds(&exe, "2.0.1", &|_| Some("9.0.0".into()), &|_| panic!("no recycle"));
     assert_eq!(cur, exe);
     assert!(removed.is_empty());
     assert!(exe.exists());
-    assert!(d.path().join("디시콘 다운로더.exe").exists());
+    assert!(d.path().join("디아티콘.exe").exists());
 }
 
 #[test]
@@ -123,11 +123,11 @@ fn tidy_unknown_local_version_keeps_it() {
     let d = tempfile::tempdir().unwrap();
     let exe = d.path().join("dccon-downloader-2.0.1.exe");
     write(&exe, b"n");
-    write(&d.path().join("디시콘 다운로더.exe"), b"l");
+    write(&d.path().join("디아티콘.exe"), b"l");
     let (cur, removed) = tidy_sibling_builds(&exe, "2.0.1", &|_| None, &|_| panic!("no recycle"));
     assert_eq!(cur, exe);
     assert!(removed.is_empty());
-    assert_eq!(fs::read(d.path().join("디시콘 다운로더.exe")).unwrap(), b"l");
+    assert_eq!(fs::read(d.path().join("디아티콘.exe")).unwrap(), b"l");
     assert!(exe.exists());
 }
 
@@ -136,12 +136,24 @@ fn tidy_replaces_older_local_name() {
     let d = tempfile::tempdir().unwrap();
     let exe = d.path().join("dccon-downloader-2.0.1.exe");
     write(&exe, b"n");
-    write(&d.path().join("디시콘 다운로더.exe"), b"l");
+    write(&d.path().join("디아티콘.exe"), b"l");
     let (cur, removed) = tidy_sibling_builds(&exe, "2.0.1", &|_| Some("1.9.0".into()), &|p| fs::remove_file(p).is_ok());
-    assert_eq!(cur, d.path().join("디시콘 다운로더.exe"));
-    assert_eq!(removed, vec!["디시콘 다운로더.exe".to_string()]);
+    assert_eq!(cur, d.path().join("디아티콘.exe"));
+    assert_eq!(removed, vec!["디아티콘.exe".to_string()]);
     assert_eq!(fs::read(&cur).unwrap(), b"n");
     assert!(!exe.exists());
+}
+
+#[test]
+fn tidy_recycles_older_legacy_local_name() {
+    let d = tempfile::tempdir().unwrap();
+    let exe = d.path().join("dccon-downloader-2.0.1.exe");
+    write(&exe, b"n");
+    write(&d.path().join("디시콘 다운로더.exe"), b"l");
+    let (cur, removed) = tidy_sibling_builds(&exe, "2.0.1", &|_| Some("2.0.0".into()), &|p| fs::remove_file(p).is_ok());
+    assert_eq!(cur, d.path().join("디아티콘.exe"));
+    assert_eq!(removed, vec!["디시콘 다운로더.exe".to_string()]);
+    assert!(!d.path().join("디시콘 다운로더.exe").exists());
 }
 
 #[test]
@@ -151,7 +163,7 @@ fn tidy_matches_win64_and_uppercase() {
     write(&exe, b"n");
     write(&d.path().join("dccon-downloader-1.0.0-win64.exe"), b"o");
     let (cur, removed) = tidy_sibling_builds(&exe, "2.0.1", &|_| None, &|p| fs::remove_file(p).is_ok());
-    assert_eq!(cur, d.path().join("디시콘 다운로더.exe"));
+    assert_eq!(cur, d.path().join("디아티콘.exe"));
     assert_eq!(removed, vec!["dccon-downloader-1.0.0-win64.exe".to_string()]);
 }
 

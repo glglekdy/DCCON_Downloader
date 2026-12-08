@@ -1,15 +1,23 @@
 <script lang="ts">
   import { enqueue, isCmdError } from '../api'
+  import { favItemKey } from '../stores/favorites'
   import { showNotice } from '../stores/notice'
   import { jobsFor } from '../stores/queue'
   import { selection, viewState } from '../stores/view'
 
   const sel = $derived($selection)
   const s = $derived($viewState)
-  const noun = $derived(s.pkg ? '개' : '개 패키지')
+  const noun = $derived(s.pkg || s.favItems.length > 0 ? '개' : '개 패키지')
 
   function selectAll() {
-    selection.setAll(s.pkg ? s.pkg.items.map((i) => i.sort) : s.rows.map((b) => b.idx), true)
+    selection.setAll(
+      s.pkg
+        ? s.pkg.items.map((i) => i.sort)
+        : s.favItems.length > 0
+          ? s.favItems.map(favItemKey)
+          : s.rows.map((b) => b.idx),
+      true,
+    )
   }
 
   /** enqueue 가 돌아오기 전에 다시 누르면 같은 작업이 두 번 들어간다. */

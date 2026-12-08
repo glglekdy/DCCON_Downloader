@@ -78,6 +78,39 @@ export interface CacheStats {
   bytes: number
 }
 
+export interface CopyResult {
+  kind: 'image' | 'file'
+}
+
+export interface FavoritePackage {
+  site: Site
+  idx: number
+  title: string
+  seller: string
+  thumb_url: string
+}
+
+export interface FavoriteItem {
+  site: Site
+  package_idx: number
+  package_title: string
+  sort: number
+  title: string
+  ext: string
+  path: string
+  thumb: string
+}
+
+export interface Favorites {
+  packages: FavoritePackage[]
+  items: FavoriteItem[]
+}
+
+export interface FavoriteToggleResult {
+  favorited: boolean
+  favorites: Favorites
+}
+
 /** 커맨드가 실패하면 이 모양으로 던져진다. */
 export interface CmdError {
   kind: string
@@ -109,6 +142,13 @@ export const cancelQueue = () => invoke<void>('cancel_queue')
 export const openFolder = () => invoke<void>('open_folder')
 export const cacheStats = () => invoke<CacheStats>('cache_stats')
 export const clearCache = () => invoke<void>('clear_cache')
+export const copyItem = (site: Site, url: string, ext: string, title: string) =>
+  invoke<CopyResult>('copy_item', { site, url, ext, title })
+export const getFavorites = () => invoke<Favorites>('get_favorites')
+export const toggleFavoritePackage = (pkg: FavoritePackage) =>
+  invoke<FavoriteToggleResult>('toggle_favorite_package', { pkg })
+export const toggleFavoriteItem = (item: FavoriteItem) =>
+  invoke<FavoriteToggleResult>('toggle_favorite_item', { item })
 
 // --- 아카콘 로그인 -------------------------------------------------------
 

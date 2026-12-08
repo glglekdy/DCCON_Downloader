@@ -11,7 +11,8 @@ use super::parse_version;
 use crate::{Error, Result};
 
 pub const MIGRATION_MARKER: &str = "MIGRATED.txt";
-pub const LOCAL_NAME: &str = "디시콘 다운로더.exe";
+pub const LOCAL_NAME: &str = "디아티콘.exe";
+const LEGACY_LOCAL_NAME: &str = "디시콘 다운로더.exe";
 const ERROR_LOG: &str = "last_error.log";
 const ARCA_PROFILE_DIR: &str = "arca_browser";
 
@@ -110,7 +111,7 @@ fn named_version(name: &str) -> Option<String> {
     re.captures(name).map(|c| c[1].to_string())
 }
 
-/// 받은 이름(`dccon-downloader-X.Y.Z.exe`)이면 `디시콘 다운로더.exe` 로 바꾸고,
+/// 받은 이름(`dccon-downloader-X.Y.Z.exe`)이면 `디아티콘.exe` 로 바꾸고,
 /// 같은 폴더의 더 낮은 버전을 치운다. (지금 exe 경로, 치운 파일 이름들)
 pub fn tidy_sibling_builds(
     exe: &Path,
@@ -146,10 +147,19 @@ pub fn tidy_sibling_builds(
     names.sort();
     let running = exe.file_name().and_then(|n| n.to_str()).unwrap_or("").to_lowercase();
     for name in names {
-        let Some(found) = named_version(&name) else { continue };
         if name.to_lowercase() == running {
             continue;
         }
+        if name == LEGACY_LOCAL_NAME {
+            let legacy = folder.join(&name);
+            if let Some(other) = exe_version(&legacy) {
+                if parse_version(&other) < here && recycle(&legacy) {
+                    removed.push(name);
+                }
+            }
+            continue;
+        }
+        let Some(found) = named_version(&name) else { continue };
         if parse_version(&found) < here && recycle(&folder.join(&name)) {
             removed.push(name);
         }

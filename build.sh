@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 디시콘 다운로더 macOS 빌드 스크립트
+# 디아티콘 (Diaticon) macOS 빌드 스크립트
 #
-#   ./build.sh            -> dist/디시콘 다운로더.app (유니버설), dist/dccon-downloader-<버전>-macos.zip
+#   ./build.sh            -> dist/디아티콘.app (유니버설), dist/dccon-downloader-<버전>-macos.zip
 #   ./build.sh --clean    이전 빌드 산출물(dist/, ui/dist/) 먼저 정리
 
 set -euo pipefail
@@ -36,7 +36,7 @@ fi
 cargo tauri build --target universal-apple-darwin --bundles app
 
 SRC=$(ls -d "$TARGET_DIR"/universal-apple-darwin/release/bundle/macos/*.app | head -n 1)
-APP="dist/디시콘 다운로더.app"
+APP="dist/디아티콘.app"
 mkdir -p dist
 rm -rf "$APP"
 ditto "$SRC" "$APP"

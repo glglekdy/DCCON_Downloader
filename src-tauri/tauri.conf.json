@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "디시콘 다운로더",
+  "productName": "디아티콘",
   "identifier": "com.glglekdy.dccondownloader",
   "mainBinaryName": "dccon-downloader",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "create": false,
-        "title": "디시콘 다운로더",
+        "title": "디아티콘",
         "width": 1180,
         "height": 780,
         "minWidth": 820,
@@ -26,6 +26,12 @@
   },
   "bundle": {
     "active": true,
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": {
+      "nsis": {
+        "languages": ["Korean"],
+        "displayLanguageSelector": false
+      }
+    }
   }
 }
